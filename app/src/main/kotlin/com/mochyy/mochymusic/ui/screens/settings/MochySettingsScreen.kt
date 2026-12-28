@@ -494,6 +494,12 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                                     onClick = { open("modules") }
                                 )
                                 CategoryBubble(
+                                    title = "Extension Mornye",
+                                    iconRes = R.drawable.puzzle,
+                                    selected = selected == com.mochyy.mochymusic.mornye.MornyeRoute,
+                                    onClick = { open(com.mochyy.mochymusic.mornye.MornyeRoute) }
+                                )
+                                CategoryBubble(
                                     title = stringResource(R.string.app_manager),
                                     iconRes = R.drawable.network_node,
                                     selected = false,
