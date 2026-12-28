@@ -34,8 +34,8 @@ extensions.configure<ApplicationExtension> {
         applicationId = "com.fluxxex.fluxetune"
         minSdk = 24
         targetSdk = 37
-        versionCode = 88
-        versionName = "10.5.0-fluxetune1"
+        versionCode = 89
+        versionName = "10.5.0-fluxetune2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
