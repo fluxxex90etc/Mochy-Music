@@ -351,6 +351,15 @@ internal fun LazyListScope.settingsGridItems(
                 selected = selected,
                 enableExpandTransform = enableExpandTransform,
             )
+            SettingsGridCard(
+                title = "Extension Mornye",
+                iconRes = R.drawable.puzzle,
+                selected = selected == com.mochyy.mochymusic.mornye.MornyeRoute,
+                transformKey = null,
+                onClick = { open(com.mochyy.mochymusic.mornye.MornyeRoute) },
+                modifier = Modifier.fillMaxWidth(),
+                artwork = { },
+            )
         }
     }
 
@@ -555,6 +564,15 @@ internal fun SettingsGridContent(
                 open = openFromGridCard,
                 selected = selected,
                 enableExpandTransform = enableExpandTransform,
+            )
+            SettingsGridCard(
+                title = "Extension Mornye",
+                iconRes = R.drawable.puzzle,
+                selected = selected == com.mochyy.mochymusic.mornye.MornyeRoute,
+                transformKey = null,
+                onClick = { open(com.mochyy.mochymusic.mornye.MornyeRoute) },
+                modifier = Modifier.fillMaxWidth(),
+                artwork = { },
             )
         }
 
