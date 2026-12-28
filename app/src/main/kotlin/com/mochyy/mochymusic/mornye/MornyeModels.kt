@@ -147,7 +147,9 @@ internal fun parseMornyeTracks(json: String): List<MornyeTrack> {
 }
 
 private fun artistText(o: JSONObject): String {
-    val direct = o.optString("artists").ifBlank { o.optString("artist") }
+    val artistsValue = o.opt("artists")
+    if (artistsValue is String && artistsValue.isNotBlank()) return artistsValue
+    val direct = o.optString("artist")
     if (direct.isNotBlank()) return direct
     val arr = o.optJSONArray("artists") ?: return ""
     val names = mutableListOf<String>()
