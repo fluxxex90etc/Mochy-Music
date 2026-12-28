@@ -7,7 +7,13 @@ import com.mochyy.mochymusic.module.ModuleField
 import com.mochyy.mochymusic.module.StreamOption
 import com.mochyy.mochymusic.modules.skin.GlassChange
 import com.mochyy.mochymusic.modules.skin.SkinParser
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -29,7 +35,10 @@ internal data class WebModuleManifest(
     // plain names ("search", "stream", "lyrics", "metadata"), some services write objects with a name instead
     val resources: List<JsonElement> = emptyList(),
     val domains: List<String> = emptyList(),
+    // bitChord-style addons write these as 0/1, mochy services as true/false; both mean the same
+    @Serializable(with = LenientBoolean::class)
     val allowDownloads: Boolean = true,
+    @Serializable(with = LenientBoolean::class)
     val checkValidLossless: Boolean = false,
     val support: Support? = null,
     val look: Map<String, JsonPrimitive> = emptyMap(),
@@ -257,6 +266,19 @@ internal data class WebModuleManifest(
             return "web." + own.lowercase().replace(Regex("[^a-z0-9._-]"), "-")
         }
     }
+}
+
+// a boolean a service may write as true/false, 1/0, or "true"/"1"
+internal object LenientBoolean : KSerializer<Boolean> {
+    override val descriptor = PrimitiveSerialDescriptor("LenientBoolean", PrimitiveKind.BOOLEAN)
+
+    override fun deserialize(decoder: Decoder): Boolean {
+        val element = (decoder as? JsonDecoder)?.decodeJsonElement() as? JsonPrimitive
+            ?: return decoder.decodeBoolean()
+        return element.contentOrNull?.trim()?.lowercase() in setOf("true", "1", "yes", "on")
+    }
+
+    override fun serialize(encoder: Encoder, value: Boolean) = encoder.encodeBoolean(value)
 }
 
 // the type names a slider setting goes by
