@@ -307,6 +307,7 @@ internal val SettingsIndex = listOf(
     SettingsEntry("Playback speed", "Audio Lab", "audio_fx", "tempo pitch slowed nightcore preserve pitch"),
     SettingsEntry("Exponential volume", "Audio Lab", "audio_fx", "volume curve logarithmic limit"),
     SettingsEntry("Modules", "Module Manager", "modules", "module manager modules looks sources packs integrations audio fx minigames plugin extension store", R.string.module_manager_title),
+    SettingsEntry("Extension Mornye", "Module Manager", com.mochyy.mochymusic.mornye.MornyeRoute, "mornye extension sflx download deezer qobuz tidal soundcloud jiosaavn lossless flac"),
     SettingsEntry("App Manager", "Module Manager", com.mochyy.mochymusic.ui.screens.settings.appmanager.AppManagerRoute, "app manager nodes graph slots search home up next stream download lyrics song info covers canvas sync import share looks template", R.string.app_manager),
     SettingsEntry("Apple Music", "Module Manager", "module/applemusic", "apple music itunes subscription stream aac playlists albums history"),
     SettingsEntry("Spotify", "Module Manager", "module/spotify", "spotify module import playlists albums canvas links"),
