@@ -34,8 +34,8 @@ extensions.configure<ApplicationExtension> {
         applicationId = "com.fluxxex.fluxetune"
         minSdk = 24
         targetSdk = 37
-        versionCode = 91
-        versionName = "10.5.0-fluxetune4"
+        versionCode = 92
+        versionName = "10.5.0-fluxetune5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
@@ -511,6 +511,7 @@ dependencies {
     implementation(libs.work.runtime.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.webkit)
+    implementation(libs.rhino)
     // installs compose and media3 baseline profiles on sideloaded builds for faster cold start and smoother first frames
     implementation(libs.androidx.profileinstaller)
 
