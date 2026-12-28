@@ -74,6 +74,8 @@ fun AudioFxScreen(
     ) {
         FxPresetsSection(viewModel)
         Spacer(Modifier.height(24.dp))
+        FluxetuneSpatialCard(viewModel)
+        Spacer(Modifier.height(14.dp))
         com.mochyy.mochymusic.ui.screens.audiolab.stage.StageCard(viewModel) { navController.navigate("audio_stage") }
         Spacer(Modifier.height(14.dp))
         com.mochyy.mochymusic.ui.screens.audiolab.mixer.MixerCard(onOpen = { navController.navigate("audio_mixer") })
@@ -95,6 +97,66 @@ fun AudioFxScreen(
         VolumeCard(viewModel)
     }
 }
+
+// ---- spatial fluxetune -------------------------------------------------------------------
+
+@Composable
+private fun FluxetuneSpatialCard(viewModel: AudioLabViewModel) {
+    val spatial by viewModel.fluxetuneSpatial.collectAsState()
+    EffectCard(
+        picture = {
+            Box(Modifier.fillMaxWidth().height(132.dp), contentAlignment = Alignment.Center) {
+                Text(
+                    "Spatial",
+                    fontFamily = InterFontFamily, fontSize = 40.sp, fontWeight = FontWeight.Bold,
+                    color = Color(0xFF9D6BFF),
+                )
+            }
+        },
+        header = {
+            LabToggleRow(
+                "Spatial Fluxetune",
+                checked = spatial.enabled,
+                onCheckedChange = { on -> viewModel.updateFluxetuneSpatial { it.copy(enabled = on) } },
+                highlightKey = "Spatial Fluxetune",
+            )
+        },
+        expanded = spatial.enabled,
+        options = {
+            LabChips(
+                chips = listOf(
+                    LabChip("lebar", "Lebar"),
+                    LabChip("ruangan", "Ruangan"),
+                    LabChip("konser", "Konser"),
+                ),
+                selectedKey = when (spatial.mode) {
+                    com.mochyy.mochymusic.eq.audio.FluxetuneSpatialMode.Lebar -> "lebar"
+                    com.mochyy.mochymusic.eq.audio.FluxetuneSpatialMode.Konser -> "konser"
+                    else -> "ruangan"
+                },
+                onSelect = { key ->
+                    val mode = when (key) {
+                        "lebar" -> com.mochyy.mochymusic.eq.audio.FluxetuneSpatialMode.Lebar
+                        "konser" -> com.mochyy.mochymusic.eq.audio.FluxetuneSpatialMode.Konser
+                        else -> com.mochyy.mochymusic.eq.audio.FluxetuneSpatialMode.Ruangan
+                    }
+                    viewModel.updateFluxetuneSpatial { it.copy(mode = mode) }
+                },
+            )
+            Spacer(Modifier.height(10.dp))
+            LabPanel {
+                LabSlider("Intensitas", pct(spatial.intensity), spatial.intensity,
+                    { v -> viewModel.updateFluxetuneSpatial { it.copy(intensity = v) } }, 0f..1f)
+                Text(
+                    "Efek ruang DSP ala Voxtrona: suara dibuat lebar dan mengelilingi. Ini bukan Dolby Atmos asli. Matikan untuk suara asli tanpa efek.",
+                    fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 16.sp, color = LabColors.Secondary,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+        },
+    )
+}
+
 /**gagal kau wok gagal udah turun aja wowok anjingggg negara kontollll */
 
 @Composable
