@@ -209,7 +209,7 @@ internal class WebModule(
             report(DiagnosticStep(resources.getString(R.string.s3_web_step_find), false, resources.getString(R.string.module_http_off)))
             return ResolveResult.Unavailable(resources.getString(R.string.module_http_off))
         }
-        val tier = picks[ChoiceQuality]?.takeIf { it in TidalNames } ?: OptionLossless
+        val tier = picks[ChoiceQuality]?.takeIf { it in TidalNames } ?: defaultTier()
         // the atmos mix only when this phone can decode it, otherwise the stereo one plays instead of silence
         val atmos = picks[ChoiceMix] == OptionAtmos && DeviceDecoders.canPlay(AtmosCodec)
         val asked = "$tier|$atmos"
@@ -319,7 +319,12 @@ internal class WebModule(
     }
 
     suspend fun search(query: String, picks: Map<String, String>, page: Pair<String, String>? = null): List<ProviderRow> =
-        catalog(query, picks[ChoiceQuality] ?: OptionLossless, picks[ChoiceMix] == OptionAtmos && DeviceDecoders.canPlay(AtmosCodec), page = page)
+        catalog(query, picks[ChoiceQuality] ?: defaultTier(), picks[ChoiceMix] == OptionAtmos && DeviceDecoders.canPlay(AtmosCodec), page = page)
+
+    // a service that declares a hi-res/max quality starts there, like a bitChord addon's Max; the quality
+    // page can still step it down to cd lossless, high or low
+    private fun defaultTier(): String =
+        if (manifest.setting(QualityKey)?.values.orEmpty().any { HiResWords.containsMatchIn(it) }) OptionHiRes else OptionLossless
 
     private suspend fun catalog(query: String, tier: String, atmos: Boolean, variant: TrackQuery? = null, page: Pair<String, String>? = null): List<ProviderRow> {
         val endpoint = if (page != null) {
@@ -334,7 +339,7 @@ internal class WebModule(
     }
 
     suspend fun exact(id: String, track: TrackQuery, picks: Map<String, String>): SourceStream? {
-        val tier = picks[ChoiceQuality] ?: OptionLossless
+        val tier = picks[ChoiceQuality] ?: defaultTier()
         val atmos = picks[ChoiceMix] == OptionAtmos && DeviceDecoders.canPlay(AtmosCodec)
         val row = CatalogTrack(id, track.title, track.artists.joinToString(), track.album, track.durationMs)
         val found = streamFor(row, tier, atmos) ?: return null
@@ -433,7 +438,9 @@ internal class WebModule(
         val bits = (answer["bitDepth"] as? JsonPrimitive)?.doubleOrNull?.toInt()
             ?: BitsLabel.find(qualityText)?.groupValues?.get(1)?.toIntOrNull()
         val quality = listOfNotNull(answer.string("quality"), answer.string("audioQuality")).firstOrNull { it.isNotBlank() }
-        val label = quality ?: listOfNotNull(codec, bits?.let { "$it-bit" }, rate?.let { "${it / 1000.0} kHz".replace(".0 ", " ") }).joinToString(" · ").ifEmpty { resources.getString(R.string.s3_web_stream_fallback) }
+        // the stream info says what actually plays (FLAC · 24-bit · 96 kHz), not the service's tier name
+        val measured = listOfNotNull(codec, bits?.let { "$it-bit" }, rate?.let { "${it / 1000.0} kHz".replace(".0 ", " ") }).joinToString(" · ")
+        val label = measured.takeIf { bits != null || rate != null } ?: quality ?: measured.ifEmpty { resources.getString(R.string.s3_web_stream_fallback) }
         return SourceStream(
             url = url,
             format = format,
@@ -565,6 +572,6 @@ internal fun permittedWebImageUrl(moduleId: String, obj: JsonObject, vararg keys
     keys.firstNotNullOfOrNull { key ->
         (obj[key] as? JsonPrimitive)?.contentOrNull
             ?.toHttpUrlOrNull()
-            ?.takeIf { it.isHttps && ModuleTraffic.permits(moduleId, it) }
+            ?.takeIf { it.isHttps && ModuleTraffic.permitsStream(moduleId, it) }
             ?.toString()
     }
