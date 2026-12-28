@@ -70,6 +70,24 @@ internal object ModuleTraffic {
 
     fun restricted(id: String) = id in grants.keys || id.startsWith("web.")
 
+    /** a module added from a link that declared no domains of its own */
+    fun isLegacy(id: String) = grants[id]?.legacy == true
+
+    // the hosts a stream itself leads to: an adaptive manifest on the module's own host names its segments
+    // on the service's cdn, which a bitChord-style addon never declares. those segment hosts are part of the
+    // stream the user asked this module for, so a legacy module may read them over https; the host is noted
+    // as pending so it shows on the module's page and can be denied there, and a denied host stays denied
+    fun permitsStream(id: String, url: HttpUrl): Boolean {
+        if (permits(id, url)) return true
+        val policy = grants[id] ?: return false
+        if (!policy.legacy || !url.isHttps || url.host in policy.denied) return false
+        if (SecretGuard.containsSecret(url.toString()) || !ModuleUrlGuard.isSafeRemoteUrl(url.toString())) return false
+        synchronized(this) {
+            if (grants[id] === policy) pending[id] = (listOf(url.host) + pending[id].orEmpty()).distinct().take(8).toSet()
+        }
+        return true
+    }
+
     fun permits(id: String, url: HttpUrl): Boolean {
         val host = url.host
         val policy = grants[id]
