@@ -70,6 +70,7 @@ class AudioLabViewModel @Inject constructor(
     val reverb = store.reverb
     val loudness = store.loudness
     val spatial = store.spatial
+    val fluxetuneSpatial = store.fluxetuneSpatial
     val eightD = store.eightD
     val playback = store.playback
     val volume = store.volume
@@ -246,6 +247,9 @@ class AudioLabViewModel @Inject constructor(
 
     fun updateSpatial(transform: (com.mochyy.mochymusic.eq.SpatialSettings) -> com.mochyy.mochymusic.eq.SpatialSettings) =
         store.updateSpatial(transform)
+
+    fun updateFluxetuneSpatial(transform: (com.mochyy.mochymusic.eq.FluxetuneSpatialSettings) -> com.mochyy.mochymusic.eq.FluxetuneSpatialSettings) =
+        store.updateFluxetuneSpatial(transform)
 
     fun updateEightD(transform: (com.mochyy.mochymusic.eq.EightDSettings) -> com.mochyy.mochymusic.eq.EightDSettings) =
         store.updateEightD(transform)
