@@ -6,6 +6,7 @@ import com.mochyy.mochymusic.modules.graph.AppRoutes
 import com.mochyy.mochymusic.modules.graph.AudioStage
 import com.mochyy.mochymusic.eq.audio.CustomEqualizerAudioProcessor
 import com.mochyy.mochymusic.eq.audio.EightDAudioProcessor
+import com.mochyy.mochymusic.eq.audio.FluxetuneSpatialAudioProcessor
 import com.mochyy.mochymusic.eq.audio.LoudnessAudioProcessor
 import com.mochyy.mochymusic.eq.audio.ReverbAudioProcessor
 import com.mochyy.mochymusic.eq.audio.SpatialAudioProcessor
@@ -29,6 +30,8 @@ class AudioFxChainProcessor(
     private val silence: SilenceDetectorAudioProcessor,
     private val haptic: HapticAudioProcessor,
     private val crossmix: CrossmixTransitionAudioProcessor,
+    // fluxetune's own spatial stage, settings arrive through FluxetuneSpatialState
+    private val fluxetuneSpatial: FluxetuneSpatialAudioProcessor = FluxetuneSpatialAudioProcessor(),
 ) : AudioProcessor {
 
     private var activeMask = 0
@@ -58,6 +61,7 @@ class AudioFxChainProcessor(
         tryConfigure(BitMixer, mixer)
         tryConfigure(BitStage, stage)
         tryConfigure(BitSpatial, spatial)
+        tryConfigure(BitFluxetuneSpatial, fluxetuneSpatial)
         tryConfigure(BitReverb, reverb)
         tryConfigure(BitLoudness, loudness)
         tryConfigure(BitEightD, eightD)
@@ -136,6 +140,11 @@ class AudioFxChainProcessor(
             cur = spatial.getOutput()
             owned = true
         }
+        if ((activeMask and BitFluxetuneSpatial) != 0 && AudioStage.Spatial !in bypassed && !fluxetuneSpatial.canBypass()) {
+            fluxetuneSpatial.queueInput(cur)
+            cur = fluxetuneSpatial.getOutput()
+            owned = true
+        }
         if ((activeMask and BitReverb) != 0 && AudioStage.Reverb !in bypassed && !reverb.canBypass()) {
             reverb.queueInput(cur)
             cur = reverb.getOutput()
@@ -194,6 +203,7 @@ class AudioFxChainProcessor(
         if ((activeMask and BitMixer) != 0) mixer.queueEndOfStream()
         if ((activeMask and BitStage) != 0) stage.queueEndOfStream()
         if ((activeMask and BitSpatial) != 0) spatial.queueEndOfStream()
+        if ((activeMask and BitFluxetuneSpatial) != 0) fluxetuneSpatial.queueEndOfStream()
         if ((activeMask and BitReverb) != 0) reverb.queueEndOfStream()
         if ((activeMask and BitLoudness) != 0) loudness.queueEndOfStream()
         if ((activeMask and BitEightD) != 0) eightD.queueEndOfStream()
@@ -221,6 +231,7 @@ class AudioFxChainProcessor(
         if ((activeMask and BitMixer) != 0) mixer.flush()
         if ((activeMask and BitStage) != 0) stage.flush()
         if ((activeMask and BitSpatial) != 0) spatial.flush()
+        if ((activeMask and BitFluxetuneSpatial) != 0) fluxetuneSpatial.flush()
         if ((activeMask and BitReverb) != 0) reverb.flush()
         if ((activeMask and BitLoudness) != 0) loudness.flush()
         if ((activeMask and BitEightD) != 0) eightD.flush()
@@ -240,6 +251,7 @@ class AudioFxChainProcessor(
         mixer.reset()
         stage.reset()
         spatial.reset()
+        fluxetuneSpatial.reset()
         reverb.reset()
         loudness.reset()
         eightD.reset()
@@ -262,5 +274,6 @@ class AudioFxChainProcessor(
         private const val BitHaptic = 1 shl 8
         private const val BitCrossmix = 1 shl 9
         private const val BitSeat = 1 shl 10
+        private const val BitFluxetuneSpatial = 1 shl 11
     }
 }
