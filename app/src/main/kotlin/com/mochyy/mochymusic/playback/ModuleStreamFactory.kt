@@ -26,7 +26,7 @@ internal class ModuleStreamFactory(
 
     private fun checkUrl(url: HttpUrl) {
         if (com.mochyy.mochymusic.utils.OfflineMode.isOn) throw IOException("Offline")
-        if (reach != ModuleNetworkAccess.reachOf(id) || !ModuleTraffic.permits(id, url)) {
+        if (reach != ModuleNetworkAccess.reachOf(id) || !ModuleTraffic.permitsStream(id, url)) {
             ModuleTraffic.record(id, url.host, 403)
             throw IOException("Module destination blocked")
         }
