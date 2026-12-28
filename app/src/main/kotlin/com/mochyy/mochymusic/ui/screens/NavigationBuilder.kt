@@ -790,6 +790,10 @@ fun NavGraphBuilder.navigationBuilder(
         com.mochyy.mochymusic.ui.screens.settings.CrossmixSettingsScreen(navController = navController)
     }
 
+    composable(com.mochyy.mochymusic.mornye.MornyeRoute) {
+        com.mochyy.mochymusic.mornye.MornyeScreen(navController = navController)
+    }
+
     composable(
         route = "developer_space?person={person}",
         arguments = listOf(navArgument("person") { type = NavType.IntType; defaultValue = 0 }),
