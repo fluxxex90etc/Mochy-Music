@@ -4,6 +4,8 @@
     <string name="about_app">About app</string>
     <string name="about_mochy_music_version">Mochy Music | %1$s</string>
     <string name="about_app_description">Mochy Music is a music app but\nkinda cool.</string>
+    <string name="about_fluxetune_section">Fluxetune</string>
+    <string name="about_fluxetune_description">Fluxetune dibuat oleh Floppa dan Yumi.\nBase aplikasi: Mochy Music oleh realidkroo (GPL-3.0).\nInstagram: \@fluxxex_</string>
     <string name="about_actions">Actions</string>
     <string name="about_support_me">Support me please :3 \u2192</string>
     <string name="about_github">Mochy Music github \u2192</string>
