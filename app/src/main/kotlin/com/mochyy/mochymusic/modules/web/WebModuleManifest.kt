@@ -7,6 +7,7 @@ import com.mochyy.mochymusic.module.ModuleField
 import com.mochyy.mochymusic.module.StreamOption
 import com.mochyy.mochymusic.modules.skin.GlassChange
 import com.mochyy.mochymusic.modules.skin.SkinParser
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.PrimitiveKind
@@ -269,6 +270,7 @@ internal data class WebModuleManifest(
 }
 
 // a boolean a service may write as true/false, 1/0, or "true"/"1"
+@OptIn(ExperimentalSerializationApi::class)
 internal object LenientBoolean : KSerializer<Boolean> {
     override val descriptor = PrimitiveSerialDescriptor("LenientBoolean", PrimitiveKind.BOOLEAN)
 
