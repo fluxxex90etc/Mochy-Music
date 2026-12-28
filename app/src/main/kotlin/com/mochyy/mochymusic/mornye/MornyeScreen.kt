@@ -18,7 +18,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -192,11 +191,11 @@ fun MornyeScreen(navController: NavController) {
                 modifier = Modifier.padding(bottom = 8.dp),
             ) {
                 downloadable.forEach { ext ->
-                    FilterChip(
-                        selected = selectedExt?.id == ext.id,
-                        onClick = { selectedExtId = ext.id },
-                        label = { Text(ext.displayName) },
-                    )
+                    if (selectedExt?.id == ext.id) {
+                        Button(onClick = { selectedExtId = ext.id }) { Text(ext.displayName) }
+                    } else {
+                        OutlinedButton(onClick = { selectedExtId = ext.id }) { Text(ext.displayName) }
+                    }
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
