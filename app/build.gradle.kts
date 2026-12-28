@@ -31,11 +31,11 @@ extensions.configure<ApplicationExtension> {
 
     defaultConfig {
         // a new id since 10.0.0's own key, so it installs next to the old debug-key mochy and people can still back that one up
-        applicationId = "com.mochy.mochymusic"
+        applicationId = "com.fluxxex.fluxetune"
         minSdk = 24
         targetSdk = 37
-        versionCode = 87
-        versionName = "10.5.0 build#1327"
+        versionCode = 88
+        versionName = "10.5.0-fluxetune1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
