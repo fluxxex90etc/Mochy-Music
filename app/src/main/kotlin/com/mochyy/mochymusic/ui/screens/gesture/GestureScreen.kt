@@ -114,6 +114,7 @@ fun GestureScreen(navController: NavController) = CustomisationScreen(navControl
 
 // the customize page's parts in order, with what a search or a settings result can find each one by
 private enum class CustomiseSection(@StringRes val titleRes: Int, val keys: List<String>, val words: String) {
+    FLUXETUNE(R.string.customise_title, listOf("Tema Fluxetune"), "tema fluxetune theme liquid glass neobrutalism neumorphism claymorphism accent wallpaper amoled"),
     ICONS(R.string.customise_icons, listOf("Icons", "App icon"), "icon icons app launcher home screen mochy outline anime material you white black dark transparent"),
     FONT(R.string.customise_font, listOf(FontHighlightKey), "font typeface ttf otf import system heading subheading global bold italic light customizer 폰트 글꼴"),
     ROUNDING(R.string.customise_rounding, listOf("Cover rounding"), "cover rounding corner radius square rounded art corners bottom bar search sheets cards buttons"),
@@ -304,6 +305,7 @@ private fun CustomiseSectionContent(
 ) {
     val pagerBleed = if (bleedPager) Modifier.bleedHorizontally(CustomisePageMargin) else Modifier
     when (section) {
+        CustomiseSection.FLUXETUNE -> FluxetuneThemeSection()
         CustomiseSection.ICONS -> IconsSection()
         CustomiseSection.FONT -> FontSection(fontSectionState)
         CustomiseSection.ROUNDING -> {

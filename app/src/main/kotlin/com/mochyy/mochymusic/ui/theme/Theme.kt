@@ -78,17 +78,16 @@ private val LightBaseColorScheme = lightColorScheme(
 fun MochyTheme(
     darkTheme: Boolean = ForceDarkTheme,
     pureBlack: Boolean = false,
+    concept: FluxThemeConcept = FluxThemeConcept.DEFAULT,
+    accent: Color? = null,
     content: @Composable () -> Unit,
 ) {
     val baseColorScheme = if (darkTheme) DarkBaseColorScheme else LightBaseColorScheme
 
     val look = ActiveSkin.theme
-    val colorScheme = remember(baseColorScheme, pureBlack, darkTheme, look) {
-        if (darkTheme && pureBlack) {
-            baseColorScheme.pureBlack(true)
-        } else {
-            baseColorScheme
-        }.withLook(look)
+    val colorScheme = remember(baseColorScheme, pureBlack, darkTheme, look, concept, accent) {
+        baseColorScheme.withLook(look)
+            .fluxConcept(concept, accent, pureBlack = darkTheme && pureBlack)
     }
 
     val resolvedFonts = AppFonts.resolvedFonts()
@@ -96,7 +95,7 @@ fun MochyTheme(
     MaterialTheme(
         colorScheme = colorScheme,
         typography = typography,
-        shapes = materialShapes(),
+        shapes = fluxShapes(concept) ?: materialShapes(),
     ) {
         // material put its ripple here; a theme that flickers taps puts its flash on every plain tap instead
         if (look?.flickerPress == true) {

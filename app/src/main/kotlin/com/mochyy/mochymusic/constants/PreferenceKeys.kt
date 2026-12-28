@@ -24,6 +24,14 @@ val SelectedThemeColorKey = intPreferencesKey("selectedThemeColor")
 val DarkModeKey = stringPreferencesKey("darkMode")
 val PureBlackKey = booleanPreferencesKey("pureBlack")
 val PureBlackMiniPlayerKey = booleanPreferencesKey("pureBlackMiniPlayer")
+
+// Fluxetune theme concepts (Settings > Customisation > Tema Fluxetune); the
+// concept name is a FluxThemeConcept value, wallpaper version 0 means none
+val FluxThemeConceptKey = stringPreferencesKey("fluxThemeConcept")
+val FluxAccentManualKey = booleanPreferencesKey("fluxAccentManual")
+val FluxWallpaperVersionKey = intPreferencesKey("fluxWallpaperVersion")
+val FluxWallpaperOpacityKey = floatPreferencesKey("fluxWallpaperOpacity")
+val FluxWallpaperDimKey = floatPreferencesKey("fluxWallpaperDim")
 val Enable26RecapKey = booleanPreferencesKey("enable26Recap")
 /** Opens the monthly recap even before the 3rd or with fewer than 10 songs played (Experimental). */
 val ForceMonthlyRecapKey = booleanPreferencesKey("forceMonthlyRecap")

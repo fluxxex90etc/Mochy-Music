@@ -178,6 +178,11 @@ import com.mochyy.mochymusic.ui.component.GlassState
 import com.mochyy.mochymusic.ui.component.glassRoot
 import com.mochyy.mochymusic.constants.PauseListenHistoryKey
 import com.mochyy.mochymusic.constants.PauseSearchHistoryKey
+import com.mochyy.mochymusic.constants.FluxAccentManualKey
+import com.mochyy.mochymusic.constants.FluxThemeConceptKey
+import com.mochyy.mochymusic.constants.FluxWallpaperDimKey
+import com.mochyy.mochymusic.constants.FluxWallpaperOpacityKey
+import com.mochyy.mochymusic.constants.FluxWallpaperVersionKey
 import com.mochyy.mochymusic.constants.PureBlackKey
 import com.mochyy.mochymusic.constants.SelectedThemeColorKey
 import com.mochyy.mochymusic.db.MusicDatabase
@@ -208,7 +213,10 @@ import com.mochyy.mochymusic.ui.screens.DarkMode
 import com.mochyy.mochymusic.ui.screens.NavigationTab
 import com.mochyy.mochymusic.ui.theme.ColorSaver
 import com.mochyy.mochymusic.ui.theme.DefaultThemeColor
+import com.mochyy.mochymusic.ui.theme.FluxThemeConcept
 import com.mochyy.mochymusic.ui.theme.MochyTheme
+import com.mochyy.mochymusic.ui.theme.loadFluxWallpaper
+import androidx.compose.ui.graphics.asImageBitmap
 import com.mochyy.mochymusic.ui.theme.extractThemeColor
 import com.mochyy.mochymusic.ui.utils.appBarScrollBehavior
 import com.mochyy.mochymusic.ui.utils.resetHeightOffset
@@ -676,9 +684,33 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        // Fluxetune concepts: accent follows the cover while dynamic theme is
+        // on, else the manual pick; animated so song changes melt, not snap
+        val fluxConcept by rememberPreference(FluxThemeConceptKey, defaultValue = FluxThemeConcept.DEFAULT.name)
+        val fluxAccentManual by rememberPreference(FluxAccentManualKey, defaultValue = false)
+        val fluxAccentTarget = when {
+            enableDynamicTheme -> themeColorState.value
+            fluxAccentManual -> selectedThemeColor
+            else -> null
+        }
+        val fluxAccent by androidx.compose.animation.animateColorAsState(
+            targetValue = fluxAccentTarget ?: selectedThemeColor,
+            animationSpec = androidx.compose.animation.core.tween(600),
+            label = "fluxAccent",
+        )
+        val fluxWallpaperVersion by rememberPreference(FluxWallpaperVersionKey, defaultValue = 0)
+        val fluxWallpaperOpacity by rememberPreference(FluxWallpaperOpacityKey, defaultValue = 0.55f)
+        val fluxWallpaperDim by rememberPreference(FluxWallpaperDimKey, defaultValue = 0.45f)
+        val fluxWallpaper = remember(fluxWallpaperVersion) {
+            if (fluxWallpaperVersion > 0) loadFluxWallpaper(this@MainActivity) else null
+        }
+
         MochyTheme(
             darkTheme = useDarkTheme,
             pureBlack = pureBlack,
+            concept = runCatching { FluxThemeConcept.valueOf(fluxConcept) }
+                .getOrDefault(FluxThemeConcept.DEFAULT),
+            accent = if (fluxAccentTarget != null) fluxAccent else null,
         ) {
             // a look theme's paper goes behind everything, and its screen shader over everything
             val lookPaper = com.mochyy.mochymusic.modules.skin.ActiveSkin.theme?.color { background }
@@ -691,8 +723,32 @@ class MainActivity : ComponentActivity() {
                 modifier = Modifier
                     .fillMaxSize()
                     .lookScreen()
-                    .background(lookPaper ?: if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface)
+                    .background(
+                        lookPaper ?: if (pureBlack) {
+                            Color.Black
+                        } else if (fluxWallpaper != null) {
+                            Color.Transparent
+                        } else {
+                            MaterialTheme.colorScheme.surface
+                        },
+                    )
             ) {
+                // static pre-blurred wallpaper behind everything; one bitmap,
+                // no per-frame blur, so scrolling stays smooth on the A05s
+                if (fluxWallpaper != null) {
+                    Image(
+                        bitmap = fluxWallpaper.asImageBitmap(),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        alpha = fluxWallpaperOpacity,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .background(Color.Black.copy(alpha = fluxWallpaperDim)),
+                    )
+                }
                 val glassState = remember { GlassState().also { rootGlassState = it } }
                 val hideAppChrome = remember { mutableStateOf(false) }
                 val detailAccentState = remember { com.mochyy.mochymusic.ui.theme.DetailAccentState() }
