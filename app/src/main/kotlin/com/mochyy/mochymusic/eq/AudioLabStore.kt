@@ -9,6 +9,9 @@ import com.mochyy.mochymusic.eq.audio.PeakLimiter
 import com.mochyy.mochymusic.eq.audio.ReplayGainMode
 import com.mochyy.mochymusic.eq.audio.ReplayGainParams
 import com.mochyy.mochymusic.eq.audio.ResponseCurve
+import com.mochyy.mochymusic.eq.audio.FluxetuneSpatialMode
+import com.mochyy.mochymusic.eq.audio.FluxetuneSpatialParams
+import com.mochyy.mochymusic.eq.audio.FluxetuneSpatialState
 import com.mochyy.mochymusic.eq.audio.SpatialMode
 import com.mochyy.mochymusic.eq.audio.SpatialParams
 import com.mochyy.mochymusic.eq.audio.VolumeCurve
@@ -111,6 +114,15 @@ data class SpatialSettings(
 
 /** "even out songs" for files that carry replaygain (monochrome's flacs, many local files) */
 @Serializable
+data class FluxetuneSpatialSettings(
+    val enabled: Boolean = false,
+    val mode: FluxetuneSpatialMode = FluxetuneSpatialMode.Ruangan,
+    val intensity: Float = 0.6f,
+) {
+    fun toParams() = FluxetuneSpatialParams(enabled, mode, intensity.coerceIn(0f, 1f))
+}
+
+@Serializable
 data class NormalizeSettings(
     val replayGainMode: ReplayGainMode = ReplayGainMode.Track,
     val preampDb: Float = 3f,
@@ -203,6 +215,9 @@ class AudioLabStore @Inject constructor(
     private val _spatial = MutableStateFlow(load("spatial") ?: SpatialSettings())
     val spatial: StateFlow<SpatialSettings> = _spatial.asStateFlow()
 
+    private val _fluxetuneSpatial = MutableStateFlow(load("fluxetune_spatial") ?: FluxetuneSpatialSettings())
+    val fluxetuneSpatial: StateFlow<FluxetuneSpatialSettings> = _fluxetuneSpatial.asStateFlow()
+
     private val _eightD = MutableStateFlow((load("eight_d") ?: EightDSettings()).normalized())
     val eightD: StateFlow<EightDSettings> = _eightD.asStateFlow()
 
@@ -231,10 +246,11 @@ class AudioLabStore @Inject constructor(
         combine(eq, reverb, loudness, spatial, songPreset) { eq, reverb, loudness, spatial, songPreset ->
             eq.enabled || songPreset != null || reverb.enabled || loudness.enabled || spatial.enabled || spatial.mono
         },
+        fluxetuneSpatial.map { it.enabled },
         stage,
         eightD,
         mixer.state.map { it.enabled },
-    ) { others, stage, eightD, mixerOn -> others || stage.enabled || eightD.enabled || mixerOn }.distinctUntilChanged()
+    ) { others, fluxetuneSpatialOn, stage, eightD, mixerOn -> others || fluxetuneSpatialOn || stage.enabled || eightD.enabled || mixerOn }.distinctUntilChanged()
 
     init {
         migrateLegacyEqualizer()
@@ -260,6 +276,12 @@ class AudioLabStore @Inject constructor(
         _spatial.update(transform)
         pushFx()
         saveIntoFxPreset()
+        scheduleSave()
+    }
+
+    fun updateFluxetuneSpatial(transform: (FluxetuneSpatialSettings) -> FluxetuneSpatialSettings) {
+        _fluxetuneSpatial.update(transform)
+        pushFx()
         scheduleSave()
     }
 
@@ -459,6 +481,7 @@ class AudioLabStore @Inject constructor(
         audioFx.reverb = _reverb.value.toParams()
         audioFx.loudness = _loudness.value.toParams()
         audioFx.spatial = _spatial.value.toParams()
+        FluxetuneSpatialState.params = _fluxetuneSpatial.value.toParams()
         val stage = _stage.value
         audioFx.stage = stage.toParams(speaker = _stageOutput.value.isSpeaker(stage))
         if (stage.enabled) loadHrtf()
@@ -477,6 +500,7 @@ class AudioLabStore @Inject constructor(
                 putString("reverb", json.encodeToString(ReverbSettings.serializer(), _reverb.value))
                 putString("loudness", json.encodeToString(LoudnessSettings.serializer(), _loudness.value))
                 putString("spatial", json.encodeToString(SpatialSettings.serializer(), _spatial.value))
+                putString("fluxetune_spatial", json.encodeToString(FluxetuneSpatialSettings.serializer(), _fluxetuneSpatial.value))
                 putString("eight_d", json.encodeToString(EightDSettings.serializer(), _eightD.value))
                 putString("playback", json.encodeToString(PlaybackSettings.serializer(), _playback.value))
                 putString("volume", json.encodeToString(VolumeSettings.serializer(), _volume.value))
