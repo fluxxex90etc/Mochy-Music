@@ -575,6 +575,26 @@ private fun ColumnScope.AboutSheetContent(
             }
 
             Spacer(Modifier.height(18.dp))
+            SectionHeader(stringResource(R.string.about_fluxetune_section))
+            Spacer(Modifier.height(8.dp))
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(MenuRowSurface)
+                        .padding(horizontal = 18.dp, vertical = 16.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.about_fluxetune_description),
+                    fontSize = 15.sp,
+                    lineHeight = 19.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.4).sp,
+                )
+            }
+
+            Spacer(Modifier.height(18.dp))
             SectionHeader(stringResource(R.string.about_actions))
             Spacer(Modifier.height(8.dp))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
